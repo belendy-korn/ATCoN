@@ -12,6 +12,7 @@ from scipy.spatial.distance import cdist
 
 from . import metric
 from . import callback
+from network.dsbn import adapt_state_dict_for_dsbn, set_dsbn_domain
 
 """
 Static Model
@@ -40,6 +41,11 @@ class static_model(object):
 		self.cont_par = 0.01
 
 	def load_state(self, state_dict_feat, state_dict_fc, state_dict_cls, strict=False):
+		# If current model uses DSBN but checkpoint is plain BN, expand BN keys.
+		state_dict_feat = adapt_state_dict_for_dsbn(self.net_feat, state_dict_feat)
+		state_dict_fc = adapt_state_dict_for_dsbn(self.net_fc, state_dict_fc)
+		state_dict_cls = adapt_state_dict_for_dsbn(self.net_cls, state_dict_cls)
+
 		if strict:
 			self.net_feat.load_state_dict(state_dict=state_dict_feat)
 			self.net_fc.load_state_dict(state_dict=state_dict_fc)
@@ -157,6 +163,11 @@ class static_model(object):
 		""" typical forward function with:
 			single output and single loss
 		"""
+		# Target domain is always 1 for DSBN.
+		set_dsbn_domain(self.net_feat, 1)
+		set_dsbn_domain(self.net_fc, 1)
+		set_dsbn_domain(self.net_cls, 1)
+
 		if 'TRN_BASE' in self.net_feat.__class__.__name__.upper():
 			tgt_data = tgt_data.float().cuda()
 			tgt_label = tgt_label.cuda()
@@ -479,6 +490,11 @@ class target_model(static_model):
 		logging.info("Optimization done!")
 
 	def store_label_mem(self, tgt_data, tgt_subpath, pseudo_label_mem, update_pseudo):
+		# Target domain for DSBN during pseudo-labeling forward.
+		set_dsbn_domain(self.net_feat, 1)
+		set_dsbn_domain(self.net_fc, 1)
+		set_dsbn_domain(self.net_cls, 1)
+
 		self.net_feat = self.net_feat.cuda()
 		self.net_fc = self.net_fc.cuda()
 		self.net_cls = self.net_cls.cuda()

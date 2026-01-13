@@ -11,6 +11,7 @@ import numpy as np
 
 from . import metric
 from . import callback
+from network.dsbn import adapt_state_dict_for_dsbn, set_dsbn_domain
 
 """
 Static Model
@@ -31,6 +32,11 @@ class static_model(object):
 		self.smooth_par = 0.1
 
 	def load_state(self, state_dict_feat, state_dict_fc, state_dict_cls, strict=False):
+
+		# If current model uses DSBN but checkpoint is plain BN, expand BN keys.
+		state_dict_feat = adapt_state_dict_for_dsbn(self.net_feat, state_dict_feat)
+		state_dict_fc = adapt_state_dict_for_dsbn(self.net_fc, state_dict_fc)
+		state_dict_cls = adapt_state_dict_for_dsbn(self.net_cls, state_dict_cls)
 
 		if strict:
 			self.net_feat.load_state_dict(state_dict=state_dict_feat)
@@ -152,6 +158,11 @@ class static_model(object):
 		""" typical forward function with:
 			single output and single loss
 		"""
+		# Source domain is always 0 for DSBN.
+		set_dsbn_domain(self.net_feat, 0)
+		set_dsbn_domain(self.net_fc, 0)
+		set_dsbn_domain(self.net_cls, 0)
+
 		if 'TRN_BASE' in self.net_feat.__class__.__name__.upper():
 			src_data = src_data.float().cuda()
 			src_label = src_label.cuda()
