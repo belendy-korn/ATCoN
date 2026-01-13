@@ -38,6 +38,9 @@ parser.add_argument('--frame_per_seg', type=int, default=1, help="frames sampled
 parser.add_argument('--consensus_type', type=str, default='trn-m', help="tsn consensus type, choose from avg, trn and trn-m")
 parser.add_argument('--fcbn_type', type=str, default='bn', help="tsn fcbn type, choose from ori and bn")
 parser.add_argument('--classifier_type', type=str, default='wn', help="tsn classifier type, choose from ori and wn")
+# dsbn
+parser.add_argument('--use_dsbn', type=bool, default=False, help="enable Domain-Specific BatchNorm (DSBN)")
+parser.add_argument('--dsbn_domains', type=int, default=2, help="number of domains for DSBN (default: source/target=2)")
 # optimization
 parser.add_argument('--fine-tune', type=bool, default=True)
 parser.add_argument('--batch-size', type=int, default=32)
@@ -128,7 +131,7 @@ if __name__ == "__main__":
 	dataset_cfg = dataset.get_config(name=args.dataset)
 	net_full, input_conf = get_target_symbol(name=args.network, pretrained=args.pretrained_2d if args.resume_epoch<0 else None, segments=args.segments, 
 								consensus_type=args.consensus_type, fcbn_type=args.fcbn_type, classifier_type=args.classifier_type,
-								batch_size=args.batch_size, **dataset_cfg)
+								batch_size=args.batch_size, use_dsbn=args.use_dsbn, dsbn_domains=args.dsbn_domains, **dataset_cfg)
 
 	base_num = 840.0 # HMDB for U-H
 	train_num_dict = {'HMDB51':840.0,'UCF101':1438.0,\

@@ -43,6 +43,9 @@ parser.add_argument('--frame_per_seg', type=int, default=1, help="frames sampled
 parser.add_argument('--consensus_type', type=str, default='trn-m', help="trn consensus type, choose from avg, trn and trn-m")
 parser.add_argument('--fcbn_type', type=str, default='bn', help="trn fcbn type, choose from ori and bn")
 parser.add_argument('--classifier_type', type=str, default='wn', help="trn classifier type, choose from ori and wn")
+# dsbn
+parser.add_argument('--use_dsbn', type=bool, default=False, help="enable Domain-Specific BatchNorm (DSBN)")
+parser.add_argument('--dsbn_domains', type=int, default=2, help="number of domains for DSBN")
 # evaluation
 parser.add_argument('--load-epoch', type=int, default=30, help="resume trained model")
 parser.add_argument('--batch-size', type=int, default=16, help="batch size")
@@ -115,7 +118,7 @@ if __name__ == '__main__':
 	# creat model
 	net_full, input_conf = get_target_symbol(name=args.network, segments=args.segments,
 				consensus_type=args.consensus_type, fcbn_type=args.fcbn_type, classifier_type=args.classifier_type,
-				batch_size=args.batch_size, **dataset_cfg)
+				batch_size=args.batch_size, use_dsbn=args.use_dsbn, dsbn_domains=args.dsbn_domains, **dataset_cfg)
 	net_feat = net_full[0]
 	net_fc = net_full[1]
 	net_cls = net_full[2]
