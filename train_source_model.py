@@ -14,7 +14,8 @@ from train.lr_scheduler import MultiFactorScheduler as MFS
 
 def train_source_model(net_feat, net_fc, net_cls, model_prefix, num_classes, src_dataset, input_conf, clip_length=8, segments=3, frame_per_seg=1, 
 				train_frame_interval=2, val_frame_interval=2, resume_epoch=-1, batch_size=4, save_freq=1, lr_base=0.01, lr_factor=0.1, lr_steps=[4000, 8000], 
-				end_epoch=1000, fine_tune=False, data_parallel=False, **kwargs):
+				end_epoch=1000, fine_tune=False, data_parallel=False,
+				aug_policy='random_pool', aug_num_ops=2, aug_prob=1.0, **kwargs):
 
 	assert torch.cuda.is_available(), "Currently, we only support CUDA version"
 	torch.multiprocessing.set_sharing_strategy('file_system')
@@ -30,7 +31,8 @@ def train_source_model(net_feat, net_fc, net_cls, model_prefix, num_classes, src
 		src_std = arid_std
 	iter_seed = torch.initial_seed() + 100 + max(0, resume_epoch) * 100
 	src_train_iter, src_eval_iter = fac.creat(name=src_dataset, batch_size=batch_size, clip_length=clip_length, segments=segments, frame_per_seg=frame_per_seg, 
-										train_interval=train_frame_interval, val_interval=val_frame_interval, mean=src_mean, std=src_std, seed=iter_seed)
+										train_interval=train_frame_interval, val_interval=val_frame_interval, mean=src_mean, std=src_std, seed=iter_seed,
+										aug_policy=aug_policy, aug_num_ops=aug_num_ops, aug_prob=aug_prob)
 
 	# wapper (dynamic model)
 	step_callback_freq = 20

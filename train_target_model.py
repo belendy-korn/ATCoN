@@ -14,7 +14,8 @@ from train.lr_scheduler import MultiFactorScheduler as MFS
 
 def train_target_model(net_full, model_prefix, num_classes, tgt_dataset, input_conf, clip_length=8, segments=3, frame_per_seg=1, 
 				train_frame_interval=2, val_frame_interval=2, resume_epoch=-1, batch_size=4, save_freq=1, lr_base=0.01, lr_factor=0.1, lr_steps=[4000, 8000], 
-				end_epoch=1000, fine_tune=False, data_parallel=False, use_im=False, use_cluster=False, use_consistency=False, use_contrastive=False, **kwargs):
+				end_epoch=1000, fine_tune=False, data_parallel=False, use_im=False, use_cluster=False, use_consistency=False, use_contrastive=False,
+				aug_policy='random_pool', aug_num_ops=2, aug_prob=1.0, **kwargs):
 
 	assert torch.cuda.is_available(), "Currently, we only support CUDA version"
 	torch.multiprocessing.set_sharing_strategy('file_system')
@@ -34,7 +35,8 @@ def train_target_model(net_full, model_prefix, num_classes, tgt_dataset, input_c
 		tgt_std = arid_std
 	iter_seed = torch.initial_seed() + 100 + max(0, resume_epoch) * 100
 	tgt_train_iter, tgt_eval_iter = fac.creat(name=tgt_dataset, batch_size=batch_size, clip_length=clip_length, segments=segments, frame_per_seg=frame_per_seg, 
-										train_interval=train_frame_interval, val_interval=val_frame_interval, mean=tgt_mean, std=tgt_std, seed=iter_seed)
+										train_interval=train_frame_interval, val_interval=val_frame_interval, mean=tgt_mean, std=tgt_std, seed=iter_seed,
+										aug_policy=aug_policy, aug_num_ops=aug_num_ops, aug_prob=aug_prob)
 
 	# wapper (dynamic model)
 	step_callback_freq = 50

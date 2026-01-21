@@ -10,7 +10,8 @@ from .image_transforms import Compose, \
                               RandomCrop, \
                               RandomHorizontalFlip, \
                               RandomRGB, \
-                              RandomHLS
+                              RandomHLS, \
+                              RandomAugmentPool
 
 
 class ToTensor(Transform):

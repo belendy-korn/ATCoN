@@ -47,6 +47,11 @@ parser.add_argument('--lr-factor', type=float, default=0.1, help="reduce the lr 
 parser.add_argument('--save-freq', type=float, default=5)
 parser.add_argument('--end-epoch', type=int, default=30)
 parser.add_argument('--random-seed', type=int, default=1, help='random seed (default: 1)')
+# augmentation
+parser.add_argument('--aug-policy', type=str, default='random_pool', choices=['fixed', 'random_pool'],
+					help="train-time augmentation policy")
+parser.add_argument('--aug-num-ops', type=int, default=2, help="number of random ops per clip")
+parser.add_argument('--aug-prob', type=float, default=1.0, help="probability to apply pool ops")
 # adaptation method
 parser.add_argument('--method', type=str, default='atcon', help="type of adaptation method")
 
