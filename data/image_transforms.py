@@ -37,6 +37,39 @@ class Transform(object):
 # Customized Transformations
 ####################################
 
+class RandomAugmentPool(Transform):
+    """Randomly select N transforms from a pool and apply."""
+    def __init__(self, transforms, num_ops=2, prob=1.0, replace=False, shuffle=True):
+        self.transforms = transforms
+        self.num_ops = num_ops
+        self.prob = prob
+        self.replace = replace
+        self.shuffle = shuffle
+        self.rng = np.random.RandomState(0)
+
+    def set_random_state(self, seed=None):
+        self.rng = np.random.RandomState(seed)
+        for i, t in enumerate(self.transforms):
+            if hasattr(t, 'set_random_state'):
+                t.set_random_state(seed=None if seed is None else seed + i + 1)
+
+    def __call__(self, data):
+        if not self.transforms or self.num_ops <= 0:
+            return data
+        if self.prob < 1.0 and self.rng.rand() >= self.prob:
+            return data
+        pool_size = len(self.transforms)
+        if self.replace:
+            indices = self.rng.randint(0, pool_size, size=self.num_ops)
+        else:
+            ops = min(self.num_ops, pool_size)
+            indices = self.rng.choice(pool_size, size=ops, replace=False)
+        if self.shuffle:
+            self.rng.shuffle(indices)
+        for idx in indices:
+            data = self.transforms[int(idx)](data)
+        return data
+
 class Normalize(Transform):
     """Given mean: (R, G, B) and std: (R, G, B),
     will normalize each channel of the torch.*Tensor, i.e.
